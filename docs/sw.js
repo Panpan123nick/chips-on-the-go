@@ -1,7 +1,7 @@
 // Saves every file of the app on the phone the first time it opens,
 // so after that it works with no internet at all.
 // Bump VERSION whenever you change any file, so phones pick up the update.
-const VERSION = 'v14';
+const VERSION = 'v15';
 const CACHE = `chips-${VERSION}`;
 
 const FILES = [

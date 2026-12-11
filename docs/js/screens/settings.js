@@ -1,7 +1,36 @@
+import { cardHTML } from '../cards.js';
 import { chipSVG } from '../chips.js';
 import { applySkin, SKIN_ORDER, SKINS } from '../skins.js';
 import { endGame, state, updateSettings } from '../state.js';
 import { bindActions, header, icon, segmented, toggle } from '../ui.js';
+
+// Poker hands from best to worst. Cards marked with * are leftovers that don't make the hand.
+const HANDS = [
+  ['Royal flush', 'A, K, Q, J, 10, all the same suit.', 'As Ks Qs Js Ts'],
+  ['Straight flush', 'Five in a row, all the same suit.', '9h 8h 7h 6h 5h'],
+  ['Four of a kind', 'Four cards of the same rank.', 'Qc Qd Qh Qs 7d*'],
+  ['Full house', 'Three of a kind plus a pair.', 'Ks Kh Kd 4c 4s'],
+  ['Flush', 'Any five cards of the same suit.', 'Ad Jd 8d 6d 2d'],
+  ['Straight', 'Five in a row, mixed suits.', 'Tc 9d 8s 7h 6c'],
+  ['Three of a kind', 'Three cards of the same rank.', '7s 7h 7d Kc* 3s*'],
+  ['Two pair', 'Two different pairs.', 'Jh Jc 5s 5d Ah*'],
+  ['Pair', 'Two cards of the same rank.', 'Th Ts Kd* 6c* 3h*'],
+  ['High card', 'None of the above. Your highest card plays.', 'Ac Qd* 9s* 6h* 3c*'],
+];
+
+function handChart() {
+  return HANDS.map(([name, what, cards], i) => `
+    <div class="rank-row">
+      <span class="rank-no">${i + 1}</span>
+      <div class="rank-text"><div class="body">${name}</div><div class="small soft">${what}</div></div>
+      <div class="rank-cards">${cards
+        .split(' ')
+        .map((c) => (c.endsWith('*') ? `<span class="kick">${cardHTML(c.slice(0, 2), 'sm')}</span>` : cardHTML(c, 'sm')))
+        .join('')}</div>
+    </div>`).join('');
+}
+
+let chartOpen = false;
 
 export default {
   mount(el) {
@@ -63,6 +92,15 @@ export default {
             </div>
           </div>
 
+          <details class="panel ranks" ${chartOpen ? 'open' : ''}>
+            <summary>
+              <div><div class="label section">Poker hands</div><div class="small soft" style="margin-top:4px">Best to worst. Tap to ${chartOpen ? 'hide' : 'show'}.</div></div>
+              <span class="ranks-chev">${icon('next', 2.4)}</span>
+            </summary>
+            <div class="rank-list">${handChart()}</div>
+            <p class="small soft">Ties: compare the highest cards, then the next highest. Suits never break a tie. In Hold'em you make your best five cards from your two and the five on the table.</p>
+          </details>
+
           <div class="panel howto">
             <div class="label section">Put it on your home screen</div>
             <ol class="small soft">
@@ -81,6 +119,13 @@ export default {
     }
 
     render();
+    // Remember whether the hand chart is open when the screen redraws.
+    el.addEventListener('toggle', (e) => {
+      if (!e.target.matches('details.ranks')) return;
+      chartOpen = e.target.open;
+      const hint = e.target.querySelector('summary .small');
+      if (hint) hint.textContent = `Best to worst. Tap to ${chartOpen ? 'hide' : 'show'}.`;
+    }, true);
     bindActions(el, {
       skin: (btn) => {
         updateSettings({ skin: btn.dataset.id });

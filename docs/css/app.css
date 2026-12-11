@@ -796,7 +796,7 @@ p { margin: 0; }
   flex: none;
 }
 .card.red { color: #b3262d; }
-.card .rank { font-weight: 700; font-size: calc(var(--cw) * 0.48); line-height: 1; }
+.card .rank { font-family: var(--serif); font-weight: 400; font-size: calc(var(--cw) * 0.5); line-height: 1; }
 .card svg { width: 55%; height: auto; align-self: center; }
 .card.sm { --cw: 30px; }
 .card.lg { --cw: 110px; }
@@ -1160,3 +1160,41 @@ p { margin: 0; }
 .sound-btn { position: absolute; top: calc(env(safe-area-inset-top) + 14px); right: 18px; z-index: 3; }
 .sound-btn.hint { animation: sound-hint 2.4s ease-in-out 1.2s infinite; }
 @keyframes sound-hint { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent); } }
+
+/* Poker hands chart in Settings */
+.ranks { display: grid; gap: 14px; }
+.ranks summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.ranks summary::-webkit-details-marker { display: none; }
+.ranks-chev { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--panel-border); color: var(--accent); transition: transform 0.3s var(--ease); flex: none; }
+.ranks-chev svg { width: 16px; height: 16px; }
+.ranks[open] .ranks-chev { transform: rotate(90deg); }
+.ranks[open] .rank-list { animation: rise 0.4s var(--ease) both; }
+.rank-list { display: grid; gap: 2px; margin-top: 14px; }
+.rank-row {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  grid-template-areas: 'no text' '. cards';
+  gap: 6px 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--panel-border);
+}
+.rank-row:last-child { border-bottom: 0; }
+.rank-no {
+  grid-area: no;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.rank-text { grid-area: text; }
+.rank-cards { grid-area: cards; display: flex; gap: 4px; }
+.rank-cards .kick { opacity: 0.38; }
+@media (min-width: 560px) {
+  .rank-row { grid-template-columns: 28px 1fr auto; grid-template-areas: 'no text cards'; }
+}
