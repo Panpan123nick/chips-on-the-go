@@ -1,98 +1,108 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { useEffect } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Chip } from '@/components/chip';
+import { Felt } from '@/components/felt';
+import { Txt } from '@/components/ui';
+import { thump } from '@/lib/haptics';
+import { useSkin } from '@/lib/store';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
+const FAN = [
+  { colorId: 'red', label: '5', x: -96, y: 22, r: -18 },
+  { colorId: 'blue', label: '10', x: -50, y: 6, r: -8 },
+  { colorId: 'black', label: '100', x: 0, y: 0, r: 0 },
+  { colorId: 'green', label: '25', x: 50, y: 6, r: 9 },
+  { colorId: 'purple', label: '500', x: 96, y: 22, r: 17 },
+];
+
+export default function TitleScreen() {
+  const skin = useSkin();
+  const pulse = useSharedValue(0.35);
+
+  useEffect(() => {
+    pulse.set(
+      withDelay(
+        900,
+        withRepeat(withSequence(withTiming(1, { duration: 900 }), withTiming(0.35, { duration: 900 })), -1),
+      ),
     );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+  }, [pulse]);
+
+  const pulseStyle = useAnimatedStyle(() => ({ opacity: pulse.get() }));
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <Pressable
+      style={{ flex: 1 }}
+      accessibilityRole="button"
+      accessibilityLabel="Start"
+      onPress={() => {
+        thump();
+        router.push('/games');
+      }}>
+      <Felt style={styles.wrap}>
+        <View style={styles.center}>
+          <View style={styles.fan}>
+            {FAN.map((c, i) => (
+              <Animated.View
+                key={c.colorId}
+                entering={FadeInDown.delay(120 + i * 90).springify().damping(14)}
+                style={[
+                  styles.fanChip,
+                  { transform: [{ translateX: c.x }, { translateY: c.y }, { rotate: `${c.r}deg` }] },
+                ]}>
+                <Chip colorId={c.colorId} size={78} label={c.label} />
+              </Animated.View>
+            ))}
+          </View>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+          <Animated.View entering={FadeIn.delay(650).duration(600)} style={styles.titleBlock}>
+            <Txt kind="display" style={styles.title}>
+              Chips
+            </Txt>
+            <View style={styles.subRow}>
+              <View style={[styles.rule, { backgroundColor: skin.accent }]} />
+              <Txt kind="title" style={[styles.sub, { color: skin.accent }]}>
+                on the Go
+              </Txt>
+              <View style={[styles.rule, { backgroundColor: skin.accent }]} />
+            </View>
+            <Txt kind="body" soft style={styles.tagline}>
+              Bring the cards. We brought the chips.
+            </Txt>
+          </Animated.View>
+        </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <Animated.View style={[styles.footer, pulseStyle]}>
+          <Txt kind="label" style={{ fontSize: 15 }}>
+            Tap anywhere to deal in
+          </Txt>
+        </Animated.View>
+      </Felt>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  wrap: { alignItems: 'center', justifyContent: 'space-between' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 36 },
+  fan: { width: 280, height: 110, alignItems: 'center', justifyContent: 'center' },
+  fanChip: { position: 'absolute' },
+  titleBlock: { alignItems: 'center' },
+  title: { fontSize: 84, lineHeight: 90 },
+  subRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: -6 },
+  rule: { width: 28, height: 2, opacity: 0.8 },
+  sub: { fontFamily: 'DMSerifDisplay_400Regular_Italic', fontSize: 30 },
+  tagline: { marginTop: 18 },
+  footer: { paddingBottom: 36 },
 });

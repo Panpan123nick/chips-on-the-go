@@ -1,56 +1,39 @@
-# Welcome to your Expo app 👋
+# Chips on the Go
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Poker chips for when you only brought the cards. One phone runs the chips for the whole table, and it works with no internet.
 
-## Get started
+It's a plain web app (HTML, CSS and JavaScript, no build step) that you add to your iPhone home screen from Safari.
 
-1. Install dependencies
+## Where things are
 
-   ```bash
-   npm install
-   ```
+- `docs/` is the whole app. GitHub Pages serves this folder.
+  - `index.html` is the page, `css/app.css` the look, `js/` the code (one file per screen in `js/screens/`).
+  - `sw.js` saves the app on the phone so it works offline.
+  - `manifest.webmanifest` and `icons/` make it look like an app on the home screen.
+- `tools/serve.mjs` is a tiny server for testing on the computer: `node tools/serve.mjs`, then open http://localhost:5173
+- `tools/make-icons.ps1` redraws the app icons.
 
-2. Start the app
+## Put it online (GitHub Pages)
 
-   ```bash
-   npx expo start
-   ```
+1. Push this repo to GitHub.
+2. On GitHub: **Settings → Pages → Build and deployment → Deploy from a branch**, pick your branch and the **/docs** folder, then Save.
+3. After a minute it's live at `https://<your-username>.github.io/<repo-name>/`.
 
-In the output, you'll find options to open the app in a
+## Put it on your iPhone
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+1. Open that link in **Safari**.
+2. Tap **Share → Add to Home Screen**.
+3. Open it from the home screen once while you have internet. After that it works offline.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Updating it
 
-## Get a fresh project
+Push your changes. The app always opens instantly from the copy saved on the phone, then quietly downloads the newest files if there's internet, so changes show up the time after that. If you add a new file to `docs/`, also add it to the `FILES` list in `docs/sw.js` and bump `VERSION` (v1 → v2).
 
-When you're ready, run:
+## Works on any screen
 
-```bash
-npm run reset-project
-```
+Phones get the upright table. Computers, iPads and phones turned sideways get a wide table. On a computer: arrow keys or +/− change the player count, Enter goes to the next step, Esc goes back.
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Notes
 
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Saved games live in the phone's browser storage. Apps added to the home screen keep their data. Plain Safari tabs can lose it if unused for a while.
+- iPhone Safari can't vibrate, so nothing in the app depends on vibration.
