@@ -77,7 +77,7 @@ export default {
     el.innerHTML = `
       <div class="topbar game-top">
         <button class="back" data-act="menu">${icon('menu', 2.4)}Menu</button>
-        <div class="hand-info"><span class="label soft hand-no"></span><span class="street"></span></div>
+        <div class="hand-info"><span class="label soft hand-no"></span><span class="street"></span><span class="round-pips" aria-hidden="true"></span></div>
         <button class="icon-btn" data-act="undo" aria-label="Undo last move">${icon('undo', 2.2)}</button>
       </div>
       <div class="stage game-stage">
@@ -85,7 +85,7 @@ export default {
         <div class="tbl-center"></div>
         <div class="bets"></div>
         <div class="seats"></div>
-        <div class="pop" hidden></div>
+        <div class="seat-pop" hidden></div>
       </div>
       <div class="dock"></div>
       <div class="sheet-wrap" hidden><div class="sheet" role="dialog" aria-modal="true"></div></div>
@@ -95,7 +95,7 @@ export default {
     const dock = el.querySelector('.dock');
     const sheetWrap = el.querySelector('.sheet-wrap');
     const sheet = el.querySelector('.sheet');
-    const pop = el.querySelector('.pop');
+    const pop = el.querySelector('.seat-pop');
     const peek = el.querySelector('.peek');
     let geo = null;
     let lastTurn = null;
@@ -183,7 +183,13 @@ export default {
       }
 
       el.querySelector('.hand-no').textContent = `Hand ${game.handNo} · Blinds ${fmt(game.smallBlind)}/${fmt(game.bigBlind)}`;
-      el.querySelector('.street').textContent = h ? (h.phase === 'betting' ? P.STREETS[h.street] : h.phase === 'showdown' ? 'Showdown' : 'Hand over') : 'Game over';
+      // The round: its name with its number (Pre-flop 1, Flop 2, Turn 3, River 4).
+      const roundName = h ? (h.phase === 'betting' ? P.STREETS[h.street] : h.phase === 'showdown' ? 'Showdown' : 'Hand over') : 'Game over';
+      const roundTag = h ? (h.phase === 'betting' ? `${h.street + 1}<small>/4</small>` : h.phase === 'showdown' ? icon('trophy', 2) : icon('check', 2.6)) : '';
+      el.querySelector('.street').innerHTML = `${roundTag ? `<span class="round-no">${roundTag}</span>` : ''}<span>${roundName}</span>`;
+      el.querySelector('.round-pips').innerHTML = h
+        ? P.STREETS.map((n, k) => `<i class="${h.phase !== 'betting' || k < h.street ? 'done' : k === h.street ? 'now' : ''}" title="${n}"></i>`).join('')
+        : '';
       el.querySelector('[data-act="undo"]').disabled = !P.canUndo();
     }
 
@@ -225,9 +231,9 @@ export default {
         </div>
         ${h.cards ? `<button class="peek-btn" data-peek="${o.player}">${icon('eye', 2)}Hold to see your cards</button>` : ''}
         <div class="dock-actions">
-          <button class="btn quiet danger" data-act="fold">Fold</button>
-          <button class="btn quiet" data-act="call">${L.call}</button>
-          <button class="btn" data-act="raise" ${o.canRaise ? '' : 'disabled'}>${L.raise}</button>
+          <button class="btn act" data-act="fold">Fold</button>
+          <button class="btn act" data-act="call">${L.call}</button>
+          <button class="btn act" data-act="raise" ${o.canRaise ? '' : 'disabled'}>${L.raise}</button>
         </div>`;
       if (lastTurn !== o.player) {
         void dock.offsetWidth;
@@ -450,8 +456,8 @@ export default {
       const h = game.hand;
       const { chips, loose } = P.breakdown(p.stack);
       pop.innerHTML = `
-        <div class="pop-head"><span class="body">${esc(p.name)}</span><span class="num gold">${fmt(p.stack)}</span></div>
-        <div class="pop-chips">${
+        <div class="seat-pop-head"><span class="body">${esc(p.name)}</span><span class="num gold">${fmt(p.stack)}</span></div>
+        <div class="seat-pop-chips">${
           chips.length
             ? chips.map((c) => `<div>${chipSVG(c.colorId, 30)}<span>×${c.count}</span><small>${fmt(c.value)}</small></div>`).join('')
             : '<span class="small soft">No chips</span>'

@@ -23,6 +23,8 @@ const PATHS = {
   home: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/>',
   undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  soundOn: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  soundOff: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/>',
@@ -51,10 +53,11 @@ export function round(kind, act, label, { size = 56, disabled = false, data = ''
   return `<button class="round" style="--s:${size}px" data-act="${act}" ${data} aria-label="${esc(label)}" ${disabled ? 'disabled' : ''}>${icon(kind === '+' ? 'plus' : 'minus', 3)}</button>`;
 }
 
-export function stepper({ value, minus, plus, label, size = 40, minusDisabled = false, plusDisabled = false, data = '' }) {
+export function stepper({ value, minus, plus, label, size = 40, minusDisabled = false, plusDisabled = false, data = '', roll = '', raw = null }) {
+  const rollAttr = roll && raw != null ? ` data-roll="${roll}" data-val="${raw}"` : '';
   return `<div class="stepper">
     ${round('−', minus, `Less ${label}`, { size, disabled: minusDisabled, data })}
-    <span class="num">${value}</span>
+    <span class="num"${rollAttr}>${value}</span>
     ${round('+', plus, `More ${label}`, { size, disabled: plusDisabled, data })}
   </div>`;
 }
@@ -82,5 +85,50 @@ export function bindActions(root, handlers) {
       buzz();
       fn(el, e);
     }
+  });
+}
+
+// ---------- Rolling numbers ----------
+// Any element with data-roll="key" data-val="123" counts up or down to its new value
+// (and nudges up or down) the next time the screen redraws with a different number.
+// Elements with data-bump="key" data-val="n" hop in when n goes up, or dip when it goes down.
+const lastNums = new Map();
+const fmtNum = (n) => Number(n).toLocaleString('en-US');
+
+function nudge(el, up) {
+  el.classList.remove('roll-up', 'roll-down');
+  void el.offsetWidth;
+  el.classList.add(up ? 'roll-up' : 'roll-down');
+}
+
+export function rollNumbers(root) {
+  root.querySelectorAll('[data-roll]').forEach((el) => {
+    const key = el.dataset.roll;
+    const to = Number(el.dataset.val);
+    const from = lastNums.get(key);
+    lastNums.set(key, to);
+    if (from == null || from === to || Number.isNaN(to)) return;
+    nudge(el, to > from);
+    const prefix = el.dataset.prefix || '';
+    const start = performance.now();
+    const dur = 450;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      const e = 1 - (1 - t) ** 3;
+      el.textContent = prefix + fmtNum(Math.round(from + (to - from) * e));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    el.textContent = prefix + fmtNum(from);
+    requestAnimationFrame(step);
+  });
+  root.querySelectorAll('[data-bump]').forEach((el) => {
+    const key = 'bump:' + el.dataset.bump;
+    const to = Number(el.dataset.val);
+    const from = lastNums.get(key);
+    lastNums.set(key, to);
+    if (from == null || from === to) return;
+    el.classList.remove('chip-in', 'chip-out');
+    void el.offsetWidth;
+    el.classList.add(to > from ? 'chip-in' : 'chip-out');
   });
 }

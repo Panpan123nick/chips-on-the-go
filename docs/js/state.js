@@ -12,6 +12,7 @@ const DEFAULT_SETTINGS = {
   cardsOnScreen: false, // the app deals cards; off means you use real cards
   betting: 'turns', // 'turns' (pass the phone) or 'quick' (everyone pays, untick folds)
   sidePots: false, // one pot by default
+  sound: true, // chip sounds on the title screen
 };
 
 const DEFAULT_SETUP = {

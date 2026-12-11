@@ -1,4 +1,4 @@
-import { chipSVG, CHIP_COLORS } from '../chips.js';
+import { person } from '../table.js';
 import { MAX_PLAYERS, state, updateSetup } from '../state.js';
 import { bindActions, esc, header, nextButton } from '../ui.js';
 
@@ -19,7 +19,7 @@ export default {
       <div class="scroll" style="display:grid; gap:10px; align-content:start; padding-top:8px">
         ${Array.from({ length: n }, (_, i) => `
           <label class="name-row">
-            ${chipSVG(CHIP_COLORS[(i % 6) + 1].id, 34, String(i + 1))}
+            <span class="name-avatar">${person(i)}<b>${i + 1}</b></span>
             <input class="input" data-i="${i}" value="${esc(state.setup.names[i] || '')}" placeholder="Player ${i + 1}"
               maxlength="12" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false"
               enterkeyhint="${i < n - 1 ? 'next' : 'done'}" aria-label="Name for seat ${i + 1}" />

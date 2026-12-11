@@ -1,6 +1,7 @@
 import { applySkin } from './skins.js';
 import { state } from './state.js';
 import { buzz } from './ui.js';
+import { unlock as unlockSound } from './sound.js';
 import title from './screens/title.js';
 import games from './screens/games.js';
 import settings from './screens/settings.js';
@@ -161,6 +162,16 @@ app.addEventListener('click', (e) => {
     back();
   }
 });
+
+// Browsers only allow sound after a tap, so get it ready on the first one.
+document.addEventListener(
+  'pointerdown',
+  (e) => {
+    // The speaker button handles its own taps.
+    if (!e.target.closest('.sound-btn') && state.settings.sound !== false) unlockSound();
+  },
+  { capture: true },
+);
 
 // Keyboard on a computer: Esc goes back.
 document.addEventListener('keydown', (e) => {

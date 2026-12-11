@@ -1,7 +1,7 @@
 // Saves every file of the app on the phone the first time it opens,
 // so after that it works with no internet at all.
 // Bump VERSION whenever you change any file, so phones pick up the update.
-const VERSION = 'v3';
+const VERSION = 'v14';
 const CACHE = `chips-${VERSION}`;
 
 const FILES = [
@@ -16,6 +16,7 @@ const FILES = [
   './js/table.js',
   './js/poker.js',
   './js/cards.js',
+  './js/sound.js',
   './js/ui.js',
   './js/screens/title.js',
   './js/screens/games.js',

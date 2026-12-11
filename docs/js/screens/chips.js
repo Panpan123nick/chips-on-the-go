@@ -2,7 +2,7 @@ import {
   autoSplit, chipById, chipSVG, fmt, niceStep, shortValue, STACK_LADDER, stepLadder,
 } from '../chips.js';
 import { baseStack, MAX_PLAYERS, playerName, playerStack, state, updateSetup } from '../state.js';
-import { bindActions, esc, header, nextButton, segmented, stepper, toggle } from '../ui.js';
+import { bindActions, esc, header, nextButton, rollNumbers, segmented, stepper, toggle } from '../ui.js';
 
 export default {
   mount(el, { go }) {
@@ -21,7 +21,7 @@ export default {
           <div class="panel" style="display:grid; justify-items:center; gap:14px; padding:22px 16px">
             <span class="label soft">Each player starts with</span>
             ${stepper({
-              value: fmt(s.stack), minus: 'stack-minus', plus: 'stack-plus', label: 'starting chips', size: 52,
+              value: fmt(s.stack), minus: 'stack-minus', plus: 'stack-plus', label: 'starting chips', size: 52, roll: 'stack', raw: s.stack,
               minusDisabled: s.stack <= STACK_LADDER[0], plusDisabled: s.stack >= STACK_LADDER.at(-1),
             })}
           </div>
@@ -29,14 +29,14 @@ export default {
             <div class="label section" style="margin-bottom:14px">Each stack is made of</div>
             <div class="breakdown">
               ${slots.filter((x) => x.enabled && x.count > 0).map((x) => `
-                <div>${chipSVG(x.colorId, 52, shortValue(x.value))}<span class="num" style="font-size:18px">×${x.count}</span></div>`).join('')}
+                <div data-bump="bd-${x.colorId}" data-val="${x.count}">${chipSVG(x.colorId, 52, shortValue(x.value))}<span class="num" style="font-size:18px" data-roll="bdn-${x.colorId}" data-val="${x.count}" data-prefix="×">×${x.count}</span></div>`).join('')}
             </div>
           </div>`;
       }
       return `
         <div class="panel row" style="justify-content:space-between">
           <span class="label soft">Each stack</span>
-          <span class="num gold total" style="font-size:28px">${fmt(baseStack())}</span>
+          <span class="num gold total" style="font-size:28px" data-roll="total" data-val="${baseStack()}">${fmt(baseStack())}</span>
         </div>
         <div>
           <div class="row label soft" style="gap:10px; padding-bottom:4px">
@@ -50,7 +50,7 @@ export default {
                 value="${x.value || ''}" placeholder="0" aria-label="${c.name} chip value" ${x.enabled ? '' : 'disabled'} />
               ${stepper({
                 value: x.count, minus: 'slot-minus', plus: 'slot-plus', label: `${c.name} chips`, size: 34,
-                minusDisabled: !x.enabled || x.count <= 0, data: `data-i="${i}"`,
+                minusDisabled: !x.enabled || x.count <= 0, data: `data-i="${i}"`, roll: `slot-${i}`, raw: x.count,
               })}
             </div>`;
           }).join('')}
@@ -72,7 +72,7 @@ export default {
             ${diff ? `<div class="label gold" style="font-size:11px">${diff > 0 ? '+' : '−'}${fmt(Math.abs(diff))}</div>` : ''}
           </div>
           ${stepper({
-            value: fmt(stack), minus: 'p-minus', plus: 'p-plus', label: `chips for ${playerName(i)}`, // round() escapes labels size: 36,
+            value: fmt(stack), minus: 'p-minus', plus: 'p-plus', label: `chips for ${playerName(i)}`, size: 36, roll: `p-${i}`, raw: stack,
             minusDisabled: stack <= step, data: `data-i="${i}"`,
           })}
         </div>`;
@@ -95,6 +95,7 @@ export default {
         <div class="players-list" style="display:grid; gap:8px">${playersSection()}</div>`;
       area.scrollTop = scroll;
       nextBtn.disabled = baseStack() <= 0;
+      rollNumbers(area);
     }
 
     const editSlot = (i, patch) =>
@@ -131,8 +132,10 @@ export default {
       const digits = e.target.value.replace(/\D/g, '');
       if (digits !== e.target.value) e.target.value = digits;
       editSlot(Number(e.target.dataset.i), { value: Number(digits) || 0 });
-      area.querySelector('.total').textContent = fmt(baseStack());
+      const total = area.querySelector('.total');
+      total.dataset.val = baseStack();
       area.querySelector('.players-list').innerHTML = playersSection();
+      rollNumbers(area);
       nextBtn.disabled = baseStack() <= 0;
     });
 

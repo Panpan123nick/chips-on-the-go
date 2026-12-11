@@ -54,6 +54,13 @@ export default {
               </div>
               ${toggle('sidepots', state.settings.sidePots, 'Side pots')}
             </div>
+            <div class="row">
+              <div class="grow">
+                <div class="body">Sounds</div>
+                <div class="small soft">Chip clicks while the dealer shuffles.</div>
+              </div>
+              ${toggle('sound', state.settings.sound !== false, 'Sounds')}
+            </div>
           </div>
 
           <div class="panel howto">
@@ -86,6 +93,10 @@ export default {
       },
       betting: (btn) => {
         updateSettings({ betting: btn.dataset.value });
+        render();
+      },
+      sound: () => {
+        updateSettings({ sound: state.settings.sound === false });
         render();
       },
       sidepots: () => {
